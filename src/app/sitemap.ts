@@ -3,9 +3,8 @@ import { prisma } from '@/lib/prisma';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://californiabreakingnews.com';
 
-// Force dynamic rendering - don't cache at build time
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+// Cache for 6 hours and revalidate on demand when /api/posts writes.
+export const revalidate = 21600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let posts: { slug: string; updatedAt: Date; category: string }[] = [];

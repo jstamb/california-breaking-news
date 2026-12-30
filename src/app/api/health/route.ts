@@ -1,9 +1,12 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-export async function GET() {
+// Lightweight liveness check by default so probes/healthchecks never wake Neon.
+// Pass ?db=1 to run an explicit database connectivity check.
+export async function GET(request: NextRequest) {
+  const checkDb = request.nextUrl.searchParams.get('db') === '1';
   const checks: Record<string, unknown> = {
-    status: 'checking',
+    status: 'healthy',
     timestamp: new Date().toISOString(),
     env: {
       hasDbUrl: !!process.env.DATABASE_URL,
@@ -11,8 +14,11 @@ export async function GET() {
     },
   };
 
+  if (!checkDb) {
+    return NextResponse.json(checks);
+  }
+
   try {
-    // Test database connection
     const startTime = Date.now();
     const result = await prisma.$queryRaw`SELECT 1 as test`;
     const dbLatency = Date.now() - startTime;
@@ -23,11 +29,8 @@ export async function GET() {
       result,
     };
 
-    // Count posts
     const postCount = await prisma.post.count();
     checks.posts = { count: postCount };
-
-    checks.status = 'healthy';
 
     return NextResponse.json(checks);
   } catch (error) {
@@ -35,7 +38,6 @@ export async function GET() {
     checks.database = {
       connected: false,
       error: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined,
     };
 
     return NextResponse.json(checks, { status: 500 });

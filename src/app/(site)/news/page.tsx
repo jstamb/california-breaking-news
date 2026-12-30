@@ -7,9 +7,8 @@ export const metadata: Metadata = {
   description: 'Browse all California breaking news articles and stories.',
 };
 
-// Force dynamic rendering - don't cache at build time
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+// Cache for 6 hours and revalidate on demand when /api/posts writes.
+export const revalidate = 21600;
 
 async function getPosts() {
   try {

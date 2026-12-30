@@ -3,9 +3,8 @@ import { prisma } from '@/lib/prisma';
 import { ArticleCard } from '@/components/news/ArticleCard';
 import { Button } from '@/components/ui/button';
 
-// Force dynamic rendering - don't cache at build time
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+// Cache for 6 hours and revalidate on demand when /api/posts writes.
+export const revalidate = 21600;
 
 async function getPosts() {
   try {

@@ -21,9 +21,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-// Force dynamic rendering - don't cache at build time
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+// Render on first visit and cache indefinitely until /api/posts revalidates.
+export const revalidate = false;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 async function getPostsByCategory(category: string) {
   try {

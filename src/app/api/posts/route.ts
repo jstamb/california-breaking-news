@@ -99,10 +99,12 @@ export async function POST(request: NextRequest) {
     });
 
     // Revalidate relevant pages for ISR
+    revalidatePath('/', 'layout');
     revalidatePath('/');
     revalidatePath('/news');
     revalidatePath(`/news/${slug}`);
     revalidatePath(`/category/${category.toLowerCase()}`);
+    revalidatePath('/sitemap.xml');
     revalidateTag('posts');
     revalidateTag('sitemap');
 

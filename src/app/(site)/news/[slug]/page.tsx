@@ -12,8 +12,12 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-// Force dynamic rendering - don't cache at build time
-export const dynamic = 'force-dynamic';
+// Render on first visit and cache indefinitely until /api/posts revalidates.
+export const revalidate = false;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 // Generate metadata for SEO
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -70,8 +74,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-export const revalidate = 0;
-
 export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
 
@@ -85,14 +87,6 @@ export default async function ArticlePage({ params }: PageProps) {
   }
 
   if (!post) notFound();
-
-  // Increment view count (fire and forget)
-  prisma.post
-    .update({
-      where: { id: post.id },
-      data: { viewCount: { increment: 1 } },
-    })
-    .catch(() => {});
 
   // Fetch related articles
   let relatedPosts: Awaited<ReturnType<typeof prisma.post.findMany>> = [];

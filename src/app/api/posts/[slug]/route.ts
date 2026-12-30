@@ -67,10 +67,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     });
 
     // Revalidate pages
+    revalidatePath('/', 'layout');
     revalidatePath('/');
     revalidatePath('/news');
     revalidatePath(`/news/${slug}`);
     revalidatePath(`/category/${updatedPost.category}`);
+    revalidatePath('/sitemap.xml');
     revalidateTag('posts');
     revalidateTag('sitemap');
 
@@ -109,9 +111,12 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     });
 
     // Revalidate pages
+    revalidatePath('/', 'layout');
     revalidatePath('/');
     revalidatePath('/news');
+    revalidatePath(`/news/${slug}`);
     revalidatePath(`/category/${existingPost.category}`);
+    revalidatePath('/sitemap.xml');
     revalidateTag('posts');
     revalidateTag('sitemap');
 

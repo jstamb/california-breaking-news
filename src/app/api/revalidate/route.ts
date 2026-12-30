@@ -36,11 +36,13 @@ export async function POST(request: NextRequest) {
 
     // If no specific paths or tags, revalidate common pages
     if (!paths && !tags) {
+      revalidatePath('/', 'layout');
       revalidatePath('/');
       revalidatePath('/news');
+      revalidatePath('/sitemap.xml');
       revalidateTag('posts');
       revalidateTag('sitemap');
-      revalidated.paths.push('/', '/news');
+      revalidated.paths.push('/', '/news', '/sitemap.xml');
       revalidated.tags.push('posts', 'sitemap');
     }
 

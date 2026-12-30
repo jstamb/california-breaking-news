@@ -3,6 +3,11 @@ import { Footer } from '@/components/layout/Footer';
 import { prisma } from '@/lib/prisma';
 import { BreakingNewsBanner } from '@/components/news/BreakingNewsBanner';
 
+// Cache layout indefinitely and refresh on demand via revalidatePath('/', 'layout')
+// whenever /api/posts writes, so child article/category pages never inherit a timer
+// that lets crawler traffic wake Neon Postgres.
+export const revalidate = false;
+
 async function getBreakingNews() {
   try {
     const breakingPost = await prisma.post.findFirst({
